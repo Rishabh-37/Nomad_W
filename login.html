@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - NomadWander</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+    }
+    .login-page {
+      padding-top: 100px;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      overflow: hidden;
+    }
+    .login-visual {
+      background: url('india-background.jpg') center/cover no-repeat;
+      position: relative;
+    }
+    .login-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(44,62,80,0.6), rgba(44,62,80,0.2));
+    }
+    .login-visual-content {
+      position: absolute;
+      z-index: 1;
+      color: #fff;
+      padding: 2rem;
+      bottom: 0;
+    }
+    .login-visual-content h2 {
+      margin: 0 0 0.5rem 0;
+      font-weight: 700;
+    }
+    .login-visual-content p {
+      opacity: 0.9;
+    }
+    .login-form-wrap {
+      padding: 2rem;
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .login-header h1 {
+      color: #2c3e50;
+      margin: 0.5rem 0 0 0;
+    }
+    .login-header p {
+      color: #7f8c8d;
+      margin: 0.25rem 0 0 0;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1rem;
+    }
+    .form-group label { font-weight: 600; color: #2c3e50; margin-bottom: 0.5rem; }
+    .input-with-icon {
+      position: relative;
+    }
+    .input-with-icon i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #7f8c8d;
+    }
+    .input-with-icon input {
+      padding: 12px 15px 12px 45px;
+      border: 2px solid #ecf0f1;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+    .input-with-icon input:focus {
+      outline: none;
+      border-color: #e74c3c;
+      box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+    }
+    .login-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0.5rem 0 1.25rem 0;
+    }
+    .remember-me { display: flex; align-items: center; gap: 0.5rem; }
+    .remember-me input { accent-color: #e74c3c; }
+    .forgot-link { color: #e74c3c; text-decoration: none; }
+    .forgot-link:hover { text-decoration: underline; }
+    .login-btn {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .login-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(231,76,60,0.3); }
+    .social-login {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 2px solid #ecf0f1;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+      color: #2c3e50;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .social-btn:hover { border-color: #e74c3c; }
+    .signup-note { margin-top: 1rem; color: #7f8c8d; text-align: center; }
+    .signup-note a { color: #e74c3c; text-decoration: none; }
+    .signup-note a:hover { text-decoration: underline; }
+    @media (max-width: 900px) {
+      .login-card { grid-template-columns: 1fr; }
+      .login-visual { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <i class="fas fa-route"></i>
+        <span>NomadWander</span>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="route-planner.html" class="nav-link">Plan Route</a></li>
+        <li><a href="hidden-destinations.html" class="nav-link">Hidden Gems</a></li>
+        <li><a href="local-insights.html" class="nav-link">Local Insights</a></li>
+        <li><a href="vehicle-prep.html" class="nav-link">Vehicle Prep</a></li>
+        <li><a href="ev-stations.html" class="nav-link">EV Stations</a></li>
+        <li><a href="community.html" class="nav-link">Community</a></li>
+        <li><a href="login.html" class="nav-link login-btn">Login</a></li>
+      </ul>
+      <div class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Login Page -->
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-visual">
+        <div class="login-visual-content">
+          <h2><i class="fas fa-map-marked-alt"></i> Welcome Back</h2>
+          <p>Sign in to access your saved routes, hidden gems, and personalized travel insights.</p>
+        </div>
+      </div>
+      <div class="login-form-wrap">
+        <div class="login-header">
+          <i class="fas fa-user-circle" style="font-size: 2.5rem; color: #e74c3c;"></i>
+          <h1>Login to NomadWander</h1>
+          <p>Continue your journey with your personalized travel preferences</p>
+        </div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <div class="input-with-icon">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="email" placeholder="you@example.com" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-with-icon">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="password" placeholder="••••••••" minlength="6" required />
+            </div>
+          </div>
+
+          <div class="login-actions">
+            <label class="remember-me">
+              <input type="checkbox" id="remember" />
+              Remember me
+            </label>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="login-btn">
+            <i class="fas fa-sign-in-alt"></i>
+            Sign In
+          </button>
+
+          <div class="social-login">
+            <button type="button" class="social-btn"><i class="fab fa-google"></i> Continue with Google</button>
+            <button type="button" class="social-btn"><i class="fab fa-github"></i> Continue with GitHub</button>
+          </div>
+
+          <p class="signup-note">New to NomadWander? <a href="register.html">Create an account</a></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Simple frontend-only login handler (demo)
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const remember = document.getElementById('remember').checked;
+
+      // Basic validation
+      if (!email || !password || password.length < 6) {
+        if (typeof showNotification === 'function') {
+          showNotification('Please enter a valid email and a password of at least 6 characters.', 'warning');
+        } else {
+          alert('Please enter a valid email and a password of at least 6 characters.');
+        }
+        return;
+      }
+
+      // Demo: store a fake token locally
+      const token = 'demo-token-' + Math.random().toString(36).slice(2);
+      try {
+        if (remember) {
+          localStorage.setItem('nomadw_token', token);
+        } else {
+          sessionStorage.setItem('nomadw_token', token);
+        }
+      } catch (err) {
+        console.warn('Storage not available', err);
+      }
+
+      if (typeof showNotification === 'function') {
+        showNotification('Logged in successfully (demo). Redirecting...', 'success');
+      }
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1200);
+    });
+  </script>
+</body>
+</html>

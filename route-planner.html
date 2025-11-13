@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route Planner - NomadWander</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        .route-planner-page {
+            padding-top: 100px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .planner-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .planner-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .planner-header h1 {
+            font-size: 3rem;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+        
+        .planner-header p {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .planner-main {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .planner-form-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+        
+        .map-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .advanced-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .form-section {
+            border-bottom: 1px solid #ecf0f1;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .form-section h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-section h3 i {
+            color: #e74c3c;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .form-row.single {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+        
+        .input-with-icon input,
+        .input-with-icon select {
+            padding-left: 45px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            accent-color: #e74c3c;
+        }
+        
+        .range-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .range-input {
+            flex: 1;
+        }
+        
+        .range-value {
+            background: #e74c3c;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .plan-button {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+        
+        .plan-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(231, 76, 60, 0.3);
+        }
+        
+        .map-placeholder {
+            background: #f8f9fa;
+            border: 2px dashed #bdc3c7;
+            border-radius: 15px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #7f8c8d;
+        }
+        
+        .map-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #bdc3c7;
+        }
+        
+        .quick-routes {
+            margin-top: 2rem;
+        }
+        
+        .quick-routes h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+        
+        .route-suggestions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .route-suggestion {
+            background: white;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .route-suggestion:hover {
+            border-color: #e74c3c;
+            transform: translateY(-2px);
+        }
+        
+        .route-suggestion h4 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .route-suggestion p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .route-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #95a5a6;
+        }
+        
+        @media (max-width: 768px) {
+            .planner-main {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .planner-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-route"></i>
+                <span>NomadWander</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="route-planner.html" class="nav-link">Plan Route</a></li>
+                <li><a href="hidden-destinations.html" class="nav-link">Hidden Gems</a></li>
+                <li><a href="local-insights.html" class="nav-link">Local Insights</a></li>
+                <li><a href="vehicle-prep.html" class="nav-link">Vehicle Prep</a></li>
+                <li><a href="ev-stations.html" class="nav-link">EV Stations</a></li>
+                <li><a href="community.html" class="nav-link">Community</a></li>
+                <li><a href="login.html" class="nav-link login-btn">Login</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Route Planner Page -->
+    <div class="route-planner-page">
+        <div class="planner-container">
+            <div class="planner-header">
+                <h1><i class="fas fa-map-marked-alt"></i> Advanced Route Planner</h1>
+                <p>Plan your perfect journey with our intelligent route optimizer. Discover hidden gems, optimize for time or cost, and get personalized recommendations.</p>
+            </div>
+
+            <div class="planner-main">
+                <!-- Form Section -->
+                <div class="planner-form-section">
+                    <form class="advanced-form" id="advanced-route-form">
+                        <!-- Basic Route Info -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-map-marker-alt"></i> Route Details</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>From</label>
+                                    <div class="input-with-icon">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <input type="text" placeholder="Starting location" id="from-location" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>To</label>
+                                    <div class="input-with-icon">
+                                        <i class="fas fa-flag-checkered"></i>
+                                        <input type="text" placeholder="Destination" id="to-location" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Departure Date</label>
+                                    <div class="input-with-icon">
+                                        <i class="fas fa-calendar"></i>
+                                        <input type="date" id="departure-date" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Trip Duration</label>
+                                    <div class="range-group">
+                                        <input type="range" min="1" max="30" value="2" class="range-input" id="trip-duration">
+                                        <span class="range-value" id="duration-value">2 days</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vehicle & Travel Preferences -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-car"></i> Vehicle & Preferences</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Vehicle Type</label>
+                                    <select id="vehicle-type" required>
+                                        <option value="">Select vehicle</option>
+                                        <option value="car">Personal Car</option>
+                                        <option value="bike">Motorbike</option>
+                                        <option value="ev">Electric Vehicle</option>
+                                        <option value="suv">SUV</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Fuel Type</label>
+                                    <select id="fuel-type">
+                                        <option value="petrol">Petrol</option>
+                                        <option value="diesel">Diesel</option>
+                                        <option value="electric">Electric</option>
+                                        <option value="hybrid">Hybrid</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Number of Travelers</label>
+                                    <div class="input-with-icon">
+                                        <i class="fas fa-users"></i>
+                                        <input type="number" min="1" max="10" value="2" id="travelers">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Budget Range (₹)</label>
+                                    <div class="range-group">
+                                        <input type="range" min="1000" max="50000" value="10000" class="range-input" id="budget-range">
+                                        <span class="range-value" id="budget-value">₹10,000</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Route Optimization -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-sliders-h"></i> Route Optimization</h3>
+                            <div class="form-row single">
+                                <div class="form-group">
+                                    <label>Optimize For</label>
+                                    <select id="optimization">
+                                        <option value="time">Shortest Time</option>
+                                        <option value="distance">Shortest Distance</option>
+                                        <option value="cost">Lowest Cost</option>
+                                        <option value="scenic">Most Scenic</option>
+                                        <option value="hidden">Maximum Hidden Gems</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Interests</label>
+                                <div class="checkbox-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="nature" value="nature">
+                                        <label for="nature">Nature</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="adventure" value="adventure">
+                                        <label for="adventure">Adventure</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="culture" value="culture">
+                                        <label for="culture">Culture</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="food" value="food">
+                                        <label for="food">Food</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="photography" value="photography">
+                                        <label for="photography">Photography</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="spiritual" value="spiritual">
+                                        <label for="spiritual">Spiritual</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Preferences -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-cog"></i> Additional Preferences</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Accommodation Type</label>
+                                    <select id="accommodation">
+                                        <option value="any">Any</option>
+                                        <option value="budget">Budget Hotels</option>
+                                        <option value="mid-range">Mid-range Hotels</option>
+                                        <option value="luxury">Luxury Hotels</option>
+                                        <option value="homestay">Homestays</option>
+                                        <option value="camping">Camping</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Meal Preference</label>
+                                    <select id="meal-preference">
+                                        <option value="any">Any</option>
+                                        <option value="vegetarian">Vegetarian</option>
+                                        <option value="non-vegetarian">Non-Vegetarian</option>
+                                        <option value="vegan">Vegan</option>
+                                        <option value="local">Local Cuisine</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row single">
+                                <div class="form-group">
+                                    <label>Special Requirements</label>
+                                    <textarea rows="3" placeholder="Any special requirements, accessibility needs, or preferences..." id="special-requirements"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="plan-button">
+                            <i class="fas fa-magic"></i>
+                            Generate Optimized Route
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Map Section -->
+                <div class="map-section">
+                    <div id="route-map" aria-label="Interactive Route Map" style="height:450px;border-radius:12px;outline:1px dashed #ecf0f1;background:#f8f9fa;"></div>
+                </div>
+            </div>
+
+            <!-- Quick Route Suggestions -->
+            <div class="quick-routes">
+                <h3><i class="fas fa-lightning-bolt"></i> Popular Route Suggestions</h3>
+                <div class="route-suggestions">
+                    <div class="route-suggestion" onclick="loadQuickRoute('delhi-nainital')">
+                        <h4>Delhi → Nainital</h4>
+                        <p>Classic hill station route with hidden waterfalls and scenic viewpoints</p>
+                        <div class="route-meta">
+                            <span>320 km</span>
+                            <span>2 days</span>
+                            <span>₹8,500</span>
+                        </div>
+                    </div>
+                    <div class="route-suggestion" onclick="loadQuickRoute('mumbai-goa')">
+                        <h4>Mumbai → Goa</h4>
+                        <p>Coastal drive with beach stops and local seafood experiences</p>
+                        <div class="route-meta">
+                            <span>460 km</span>
+                            <span>3 days</span>
+                            <span>₹12,000</span>
+                        </div>
+                    </div>
+                    <div class="route-suggestion" onclick="loadQuickRoute('bangalore-coorg')">
+                        <h4>Bangalore → Coorg</h4>
+                        <p>Coffee plantation route with misty hills and spice gardens</p>
+                        <div class="route-meta">
+                            <span>250 km</span>
+                            <span>2 days</span>
+                            <span>₹7,000</span>
+                        </div>
+                    </div>
+                    <div class="route-suggestion" onclick="loadQuickRoute('jaipur-udaipur')">
+                        <h4>Jaipur → Udaipur</h4>
+                        <p>Royal Rajasthan route with hidden palaces and desert experiences</p>
+                        <div class="route-meta">
+                            <span>390 km</span>
+                            <span>3 days</span>
+                            <span>₹15,000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Route planner specific JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('departure-date').min = today;
+            document.getElementById('departure-date').value = today;
+
+            // Range sliders
+            const durationSlider = document.getElementById('trip-duration');
+            const durationValue = document.getElementById('duration-value');
+            const budgetSlider = document.getElementById('budget-range');
+            const budgetValue = document.getElementById('budget-value');
+
+            durationSlider.addEventListener('input', function() {
+                const days = this.value;
+                durationValue.textContent = days + (days == 1 ? ' day' : ' days');
+            });
+
+            budgetSlider.addEventListener('input', function() {
+                const budget = parseInt(this.value);
+                budgetValue.textContent = '₹' + budget.toLocaleString();
+            });
+
+            // Form submission
+            document.getElementById('advanced-route-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                generateAdvancedRoute();
+            });
+
+            // Initialize the interactive map
+            if (typeof initRouteMap === 'function') {
+                initRouteMap();
+            }
+        });
+
+        function generateAdvancedRoute() {
+            const formData = new FormData(document.getElementById('advanced-route-form'));
+            const routeData = {
+                from: document.getElementById('from-location').value,
+                to: document.getElementById('to-location').value,
+                date: document.getElementById('departure-date').value,
+                duration: document.getElementById('trip-duration').value,
+                vehicle: document.getElementById('vehicle-type').value,
+                fuel: document.getElementById('fuel-type').value,
+                travelers: document.getElementById('travelers').value,
+                budget: document.getElementById('budget-range').value,
+                optimization: document.getElementById('optimization').value,
+                accommodation: document.getElementById('accommodation').value,
+                meal: document.getElementById('meal-preference').value,
+                requirements: document.getElementById('special-requirements').value
+            };
+
+            // Get selected interests
+            const interests = [];
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+                interests.push(cb.value);
+            });
+            routeData.interests = interests;
+
+            showNotification('Generating your personalized route...', 'info');
+            
+            setTimeout(() => {
+                showAdvancedRouteResults(routeData);
+                // Update the map with From → To
+                if (typeof drawRoute === 'function') {
+                    drawRoute(routeData.from, routeData.to);
+                }
+            }, 3000);
+        }
+
+        function showAdvancedRouteResults(data) {
+            const resultsHTML = `
+                <div class="advanced-route-results">
+                    <h3>🎯 Your Personalized Route: ${data.from} → ${data.to}</h3>
+                    <div class="route-overview">
+                        <div class="overview-grid">
+                            <div class="overview-item">
+                                <i class="fas fa-calendar"></i>
+                                <div>
+                                    <strong>Duration</strong>
+                                    <span>${data.duration} days</span>
+                                </div>
+                            </div>
+                            <div class="overview-item">
+                                <i class="fas fa-users"></i>
+                                <div>
+                                    <strong>Travelers</strong>
+                                    <span>${data.travelers} people</span>
+                                </div>
+                            </div>
+                            <div class="overview-item">
+                                <i class="fas fa-rupee-sign"></i>
+                                <div>
+                                    <strong>Budget</strong>
+                                    <span>₹${parseInt(data.budget).toLocaleString()}</span>
+                                </div>
+                            </div>
+                            <div class="overview-item">
+                                <i class="fas fa-car"></i>
+                                <div>
+                                    <strong>Vehicle</strong>
+                                    <span>${data.vehicle} (${data.fuel})</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="optimized-itinerary">
+                        <h4>📋 Optimized Itinerary (${data.optimization} route)</h4>
+                        <div class="itinerary-timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-marker">1</div>
+                                <div class="timeline-content">
+                                    <h5>Day 1: ${data.from} → Scenic Stopover</h5>
+                                    <div class="timeline-details">
+                                        <p><strong>6:00 AM</strong> - Departure from ${data.from}</p>
+                                        <p><strong>8:30 AM</strong> - Breakfast at local favorite (₹200/person)</p>
+                                        <p><strong>10:00 AM</strong> - Hidden gem: Ancient temple complex</p>
+                                        <p><strong>12:30 PM</strong> - Lunch at authentic dhaba (₹300/person)</p>
+                                        <p><strong>3:00 PM</strong> - Photography stop at scenic viewpoint</p>
+                                        <p><strong>6:00 PM</strong> - Check-in at ${data.accommodation} accommodation</p>
+                                        <p><strong>8:00 PM</strong> - Local cultural experience</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker">2</div>
+                                <div class="timeline-content">
+                                    <h5>Day 2: Journey to ${data.to}</h5>
+                                    <div class="timeline-details">
+                                        <p><strong>7:00 AM</strong> - Early breakfast and checkout</p>
+                                        <p><strong>8:30 AM</strong> - Visit hidden waterfall (30-min hike)</p>
+                                        <p><strong>11:00 AM</strong> - Local market exploration</p>
+                                        <p><strong>1:00 PM</strong> - Traditional ${data.meal} lunch</p>
+                                        <p><strong>3:30 PM</strong> - Scenic drive through hills</p>
+                                        <p><strong>6:00 PM</strong> - Arrive ${data.to}</p>
+                                        <p><strong>7:30 PM</strong> - Sunset viewing at best local spot</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="hidden-gems-section">
+                        <h4>💎 Hidden Gems on Your Route</h4>
+                        <div class="gems-grid">
+                            <div class="gem-card">
+                                <i class="fas fa-mountain"></i>
+                                <h5>Secret Viewpoint</h5>
+                                <p>Panoramic valley views known only to locals</p>
+                                <span class="gem-tag">Free Entry</span>
+                            </div>
+                            <div class="gem-card">
+                                <i class="fas fa-utensils"></i>
+                                <h5>Family Dhaba</h5>
+                                <p>3-generation family serving authentic cuisine</p>
+                                <span class="gem-tag">₹150/meal</span>
+                            </div>
+                            <div class="gem-card">
+                                <i class="fas fa-camera"></i>
+                                <h5>Photography Spot</h5>
+                                <p>Instagram-worthy location off the beaten path</p>
+                                <span class="gem-tag">Golden Hour</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="vehicle-specific-tips">
+                        <h4>🔧 ${data.vehicle.toUpperCase()} Specific Tips</h4>
+                        <div class="tips-list">
+                            <div class="tip-item">
+                                <i class="fas fa-gas-pump"></i>
+                                <span>Fuel stations every 50km on this route</span>
+                            </div>
+                            <div class="tip-item">
+                                <i class="fas fa-tools"></i>
+                                <span>Mechanic available at Moradabad (24/7)</span>
+                            </div>
+                            <div class="tip-item">
+                                <i class="fas fa-parking"></i>
+                                <span>Safe parking available at all stops</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn-primary" onclick="downloadDetailedItinerary()">📱 Download Detailed Plan</button>
+                        <button class="btn-secondary" onclick="shareAdvancedRoute()">📤 Share Route</button>
+                        <button class="btn-secondary" onclick="bookAccommodation()">🏨 Book Hotels</button>
+                        <button class="btn-secondary" onclick="modifyRoute()">✏️ Modify Route</button>
+                    </div>
+                </div>
+            `;
+            
+            showModal('Your Personalized Route Plan', resultsHTML);
+        }
+
+        function loadQuickRoute(routeId) {
+            const routes = {
+                'delhi-nainital': {
+                    from: 'Delhi',
+                    to: 'Nainital',
+                    duration: '2',
+                    vehicle: 'car',
+                    budget: '8500'
+                },
+                'mumbai-goa': {
+                    from: 'Mumbai',
+                    to: 'Goa',
+                    duration: '3',
+                    vehicle: 'car',
+                    budget: '12000'
+                },
+                'bangalore-coorg': {
+                    from: 'Bangalore',
+                    to: 'Coorg',
+                    duration: '2',
+                    vehicle: 'car',
+                    budget: '7000'
+                },
+                'jaipur-udaipur': {
+                    from: 'Jaipur',
+                    to: 'Udaipur',
+                    duration: '3',
+                    vehicle: 'car',
+                    budget: '15000'
+                }
+            };
+
+            const route = routes[routeId];
+            if (route) {
+                document.getElementById('from-location').value = route.from;
+                document.getElementById('to-location').value = route.to;
+                document.getElementById('trip-duration').value = route.duration;
+                document.getElementById('duration-value').textContent = route.duration + ' days';
+                document.getElementById('vehicle-type').value = route.vehicle;
+                document.getElementById('budget-range').value = route.budget;
+                document.getElementById('budget-value').textContent = '₹' + parseInt(route.budget).toLocaleString();
+                
+                showNotification(`Quick route loaded: ${route.from} → ${route.to}`, 'success');
+            }
+        }
+
+        function downloadDetailedItinerary() {
+            showNotification('Detailed itinerary with maps downloaded!', 'success');
+        }
+
+        function shareAdvancedRoute() {
+            showNotification('Route shared successfully!', 'success');
+        }
+
+        function bookAccommodation() {
+            showNotification('Redirecting to accommodation booking...', 'info');
+        }
+    </script>
+</body>
+</html>

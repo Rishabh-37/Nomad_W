@@ -1,0 +1,16 @@
+{
+  "name": "project-ibm",
+  "version": "1.0.0",
+  "description": "NomadWander is a comprehensive travel web application designed to help travelers discover secret travel paths, get local insights, and plan perfect journeys with insider knowledge. The application focuses on hidden gems, local community-driven recommendations, vehicle preparation guides, and EV charging station information.",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
